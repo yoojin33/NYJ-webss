@@ -19,6 +19,7 @@ export interface ItemView {
   sourceUrl: string // 소스코드 링크 (없으면 빈 문자열)
   pageUrl: string // 웹페이지 링크 (없으면 빈 문자열)
   tags: string[]
+  createdAt: string
 }
 
 // 팀원 정보

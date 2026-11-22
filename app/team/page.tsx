@@ -33,7 +33,7 @@ export default async function Page({
         <AddItemButton type="team" />
       </div>
       <p className="muted">다양한 팀원들과 함께 만든 웹페이지입니다.</p>
-      <ItemList items={items} deletable likeInfo={likeInfo} />
+      <ItemList items={items} deletable likeInfo={likeInfo} copyable />
       <Pagination page={page} totalPages={totalPages} basePath="/team" />
 
       <TeamSection />

@@ -1,67 +1,80 @@
 import dbConnect from './mongodb'
-import Item, { IItem } from '@/models/Item'
+import Item from '@/models/Item'
 import { PAGE_SIZE } from './constants'
 import type { ItemType, ItemView } from './constants'
 
-// DB 문서를 화면에서 쓰기 좋은 일반 객체로 변환
-function toView(d: { _id: unknown } & IItem): ItemView {
+interface ItemDoc {
+  _id: unknown
+  type: ItemType
+  title: string
+  description?: string
+  sourceUrl?: string
+  pageUrl?: string
+  tags?: string[]
+  createdAt?: Date
+}
+
+export function toView(doc: ItemDoc): ItemView {
   return {
-    id: String(d._id),
-    type: d.type,
-    title: d.title,
-    description: d.description,
-    sourceUrl: d.sourceUrl ?? '',
-    pageUrl: d.pageUrl ?? '',
-    tags: d.tags,
+    id: String(doc._id),
+    type: doc.type,
+    title: doc.title,
+    description: doc.description ?? '',
+    sourceUrl: doc.sourceUrl ?? '',
+    pageUrl: doc.pageUrl ?? '',
+    tags: doc.tags ?? [],
+    createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : '',
   }
 }
 
-// 홈 화면 등에서 최근 항목을 가져올 때 사용
+const SORT = { createdAt: -1, _id: -1 } as const
+
 export async function getItems(
   type?: ItemType | null,
-  limit = 0,
+  limit = 5,
 ): Promise<ItemView[]> {
-  try {
-    await dbConnect()
-    const query = type ? { type } : {}
-    let q = Item.find(query).sort({ createdAt: -1, _id: -1 })
-    if (limit) q = q.limit(limit)
-    const docs = await q.lean()
-    return docs.map(toView)
-  } catch (err) {
-    console.error('DB 조회 실패:', err instanceof Error ? err.message : err)
-    return []
-  }
+  await dbConnect()
+  const docs = await Item.find(type ? { type } : {})
+    .sort(SORT)
+    .limit(limit)
+    .lean()
+  return (docs as unknown as ItemDoc[]).map(toView)
 }
 
-export interface ItemPage {
-  items: ItemView[]
-  page: number // 실제로 보여 주는 페이지 (범위를 벗어난 요청은 보정됨)
-  totalPages: number
-  total: number
+// 올린 지 days일 이내인 게시물만 (홈의 "새 글")
+export async function getRecentItems(
+  days: number,
+  limit = 5,
+): Promise<ItemView[]> {
+  await dbConnect()
+  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000)
+  const docs = await Item.find({ createdAt: { $gte: since } })
+    .sort(SORT)
+    .limit(limit)
+    .lean()
+  return (docs as unknown as ItemDoc[]).map(toView)
 }
 
-// 페이지 단위로 가져오기: page 는 1부터 시작
 export async function getItemsPage(
   type: ItemType,
-  page = 1,
+  page: number,
   pageSize = PAGE_SIZE,
-): Promise<ItemPage> {
-  try {
-    await dbConnect()
-    const total = await Item.countDocuments({ type })
-    const totalPages = Math.max(1, Math.ceil(total / pageSize))
-    const current = Math.min(Math.max(1, page), totalPages)
+) {
+  await dbConnect()
+  const total = await Item.countDocuments({ type })
+  const totalPages = Math.max(1, Math.ceil(total / pageSize))
+  const current = Math.min(Math.max(1, page), totalPages)
 
-    const docs = await Item.find({ type })
-      .sort({ createdAt: -1, _id: -1 })
-      .skip((current - 1) * pageSize)
-      .limit(pageSize)
-      .lean()
+  const docs = await Item.find({ type })
+    .sort(SORT)
+    .skip((current - 1) * pageSize)
+    .limit(pageSize)
+    .lean()
 
-    return { items: docs.map(toView), page: current, totalPages, total }
-  } catch (err) {
-    console.error('DB 조회 실패:', err instanceof Error ? err.message : err)
-    return { items: [], page: 1, totalPages: 1, total: 0 }
+  return {
+    items: (docs as unknown as ItemDoc[]).map(toView),
+    page: current,
+    totalPages,
+    total,
   }
 }

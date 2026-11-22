@@ -586,3 +586,116 @@ button.edit:hover {
   opacity: 0.6;
   cursor: default;
 }
+
+/* 헤더: 메뉴 + 색 동그라미 */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+/* 테마 색: 포인트 색 + 은은한 배경색 (기본 파랑은 :root 값 그대로) */
+html[data-theme='violet'] {
+  --accent: #7c5cc4;
+  --bg: #f6f3fb;
+}
+html[data-theme='rose'] {
+  --accent: #c4527a;
+  --bg: #fcf3f6;
+}
+
+/* 색이 바뀔 때 부드럽게 */
+body {
+  transition: background-color 0.25s ease;
+}
+
+.theme-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.theme-dot {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.theme-dot.active {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px #6b6b6b;
+}
+
+/* NEW 배지 */
+.new-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 999px;
+  vertical-align: middle;
+}
+
+/* 카드 오른쪽 아래: 좋아요 + 링크 복사 */
+.card-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.copy-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.copy-btn {
+  padding: 5px 10px;
+  font-size: 14px;
+  line-height: 1;
+  background: transparent;
+  border: 1px solid #d9d6cf;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.copy-btn:hover {
+  border-color: var(--accent);
+}
+.copied {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  margin-bottom: 6px;
+  padding: 3px 8px;
+  font-size: 12px;
+  color: #fff;
+  background: #333;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+/* 링크로 들어왔을 때 해당 게시물 강조 */
+.list li {
+  scroll-margin-top: 80px;
+}
+.list li:target {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* 헤더 색: 보라·장미 테마에서만 적용 (파랑은 원래 헤더 그대로) */
+header {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+html[data-theme='violet'] header,
+html[data-theme='rose'] header {
+  background: color-mix(in srgb, var(--accent) 8%, #fff);
+  border-bottom-color: color-mix(in srgb, var(--accent) 25%, transparent);
+}

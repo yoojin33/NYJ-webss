@@ -1,13 +1,9 @@
-import Link from 'next/link'
-import { getItems } from '@/lib/items'
 import ExternalLinks from '@/components/ExternalLinks'
-import ItemList from '@/components/ItemList'
+import NewPosts from '@/components/NewPosts'
 
 export const dynamic = 'force-dynamic'
 
-export default async function Home() {
-  const recent = await getItems(null, 5)
-
+export default function Home() {
   return (
     <>
       <section className="hero">
@@ -24,26 +20,7 @@ export default async function Home() {
         <ExternalLinks />
       </section>
 
-      <h2>둘러보기</h2>
-      <div className="linkcards">
-        <Link href="/assignments" className="linkcard">
-          <span className="linkcard-label">과제</span>
-          <span className="linkcard-desc">수업 과제로 만든 웹사이트</span>
-          <span className="arrow" aria-hidden="true">
-            →
-          </span>
-        </Link>
-        <Link href="/team" className="linkcard">
-          <span className="linkcard-label">팀 프로젝트</span>
-          <span className="linkcard-desc">팀원들과 함께 만든 웹페이지</span>
-          <span className="arrow" aria-hidden="true">
-            →
-          </span>
-        </Link>
-      </div>
-
-      <h2>최근 추가된 항목</h2>
-      <ItemList items={recent} />
+      <NewPosts />
     </>
   )
 }

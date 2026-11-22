@@ -32,7 +32,7 @@ export default async function Page({
         <AddItemButton type="assignment" />
       </div>
       <p className="muted">수업 과제로 만든 웹사이트입니다.</p>
-      <ItemList items={items} deletable likeInfo={likeInfo} />
+      <ItemList items={items} deletable likeInfo={likeInfo} copyable />
       <Pagination page={page} totalPages={totalPages} basePath="/assignments" />
     </>
   )

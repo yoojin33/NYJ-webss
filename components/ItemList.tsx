@@ -2,6 +2,8 @@ import { TYPE_LABELS } from '@/lib/constants'
 import type { ItemView } from '@/lib/constants'
 import type { LikeInfoMap } from '@/lib/likes'
 import { itemLikeKey } from '@/lib/likeKeys'
+import { newBadgeText } from '@/lib/newPost'
+import CopyLinkButton from './CopyLinkButton'
 import DeleteItemButton from './DeleteItemButton'
 import EditItemButton from './EditItemButton'
 import LikeButton from './LikeButton'
@@ -11,6 +13,7 @@ interface ItemListProps {
   emptyText?: string
   deletable?: boolean
   likeInfo?: LikeInfoMap
+  copyable?: boolean // true 이면 링크 복사(🔗) 버튼 표시 (홈에서는 사용 안 함)
 }
 
 export default function ItemList({
@@ -18,8 +21,11 @@ export default function ItemList({
   emptyText = '아직 등록된 항목이 없습니다.',
   deletable = false,
   likeInfo,
+  copyable = false,
 }: ItemListProps) {
   if (!items.length) return <p className="muted empty">{emptyText}</p>
+
+  const now = Date.now()
 
   return (
     <ul className="list">
@@ -27,10 +33,13 @@ export default function ItemList({
         const key = itemLikeKey(item.id)
         const like = likeInfo?.[key]
         const hasLinks = Boolean(item.sourceUrl || item.pageUrl)
+        const anchorId = `item-${item.id}`
+        const newText = newBadgeText(item.createdAt, now)
 
         return (
-          <li key={item.id} data-type={item.type}>
+          <li key={item.id} id={anchorId} data-type={item.type}>
             <span className="badge">{TYPE_LABELS[item.type]}</span>
+            {newText && <span className="new-badge">{newText}</span>}
             <span className="title">{item.title}</span>
             {item.description && <p>{item.description}</p>}
             <div>
@@ -41,7 +50,7 @@ export default function ItemList({
               ))}
             </div>
 
-            {(hasLinks || like) && (
+            {(hasLinks || like || copyable) && (
               <div className="card-row">
                 {hasLinks ? (
                   <div className="btns">
@@ -69,12 +78,17 @@ export default function ItemList({
                 ) : (
                   <span />
                 )}
-                {like && (
-                  <LikeButton
-                    targetKey={key}
-                    initialCount={like.count}
-                    initialLiked={like.liked}
-                  />
+                {(like || copyable) && (
+                  <div className="card-side">
+                    {like && (
+                      <LikeButton
+                        targetKey={key}
+                        initialCount={like.count}
+                        initialLiked={like.liked}
+                      />
+                    )}
+                    {copyable && <CopyLinkButton anchorId={anchorId} />}
+                  </div>
                 )}
               </div>
             )}

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import ExternalLinks from '@/components/ExternalLinks'
 
 export const metadata: Metadata = { title: '소개 | 내 포트폴리오' }
 
@@ -33,9 +32,6 @@ export default function About() {
           </span>
         ))}
       </div>
-
-      <h2>링크</h2>
-      <ExternalLinks />
     </>
   )
 }
