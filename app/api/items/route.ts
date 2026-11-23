@@ -16,6 +16,7 @@ export async function GET() {
     sourceUrl: d.sourceUrl ?? '',
     pageUrl: d.pageUrl ?? '',
     tags: d.tags,
+    createdAt: new Date(d.createdAt).toISOString(),
   }))
   return NextResponse.json(items)
 }

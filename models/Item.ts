@@ -8,6 +8,8 @@ export interface IItem {
   sourceUrl: string
   pageUrl: string
   tags: string[]
+  createdAt: Date
+  updatedAt: Date
 }
 
 const ItemSchema = new Schema<IItem>(
