@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-export default function CopyLinkButton({ anchorId }: { anchorId: string }) {
+// 게시물에 첨부된 링크를 클립보드에 복사
+export default function CopyLinkButton({ url }: { url: string }) {
   const [copied, setCopied] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -13,12 +14,12 @@ export default function CopyLinkButton({ anchorId }: { anchorId: string }) {
   }, [])
 
   async function copy() {
-    const url = `${window.location.origin}${window.location.pathname}${window.location.search}#${anchorId}`
     let ok = false
     try {
       await navigator.clipboard.writeText(url)
       ok = true
     } catch {
+      // clipboard API 를 못 쓰는 환경(http 등)을 위한 대체 방법
       const ta = document.createElement('textarea')
       ta.value = url
       ta.style.position = 'fixed'
@@ -50,8 +51,8 @@ export default function CopyLinkButton({ anchorId }: { anchorId: string }) {
         type="button"
         className="copy-btn"
         onClick={copy}
-        aria-label="게시물 링크 복사"
-        title="링크 복사"
+        aria-label="첨부된 링크 복사"
+        title="첨부된 링크 복사"
       >
         🔗
       </button>

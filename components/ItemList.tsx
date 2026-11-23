@@ -13,7 +13,7 @@ interface ItemListProps {
   emptyText?: string
   deletable?: boolean
   likeInfo?: LikeInfoMap
-  copyable?: boolean // true 이면 링크 복사(🔗) 버튼 표시 (홈에서는 사용 안 함)
+  copyable?: boolean // true 이면 첨부된 링크 복사(🔗) 버튼 표시 (홈에서는 사용 안 함)
 }
 
 export default function ItemList({
@@ -33,11 +33,11 @@ export default function ItemList({
         const key = itemLikeKey(item.id)
         const like = likeInfo?.[key]
         const hasLinks = Boolean(item.sourceUrl || item.pageUrl)
-        const anchorId = `item-${item.id}`
+        const copyUrl = item.pageUrl || item.sourceUrl // 페이지 링크 우선, 없으면 소스코드 링크
         const newText = newBadgeText(item.createdAt, now)
 
         return (
-          <li key={item.id} id={anchorId} data-type={item.type}>
+          <li key={item.id} data-type={item.type}>
             <span className="badge">{TYPE_LABELS[item.type]}</span>
             {newText && <span className="new-badge">{newText}</span>}
             <span className="title">{item.title}</span>
@@ -50,7 +50,7 @@ export default function ItemList({
               ))}
             </div>
 
-            {(hasLinks || like || copyable) && (
+            {(hasLinks || like) && (
               <div className="card-row">
                 {hasLinks ? (
                   <div className="btns">
@@ -78,7 +78,7 @@ export default function ItemList({
                 ) : (
                   <span />
                 )}
-                {(like || copyable) && (
+                {(like || (copyable && copyUrl)) && (
                   <div className="card-side">
                     {like && (
                       <LikeButton
@@ -87,7 +87,7 @@ export default function ItemList({
                         initialLiked={like.liked}
                       />
                     )}
-                    {copyable && <CopyLinkButton anchorId={anchorId} />}
+                    {copyable && copyUrl && <CopyLinkButton url={copyUrl} />}
                   </div>
                 )}
               </div>
