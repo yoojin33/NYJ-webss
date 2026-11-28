@@ -1,12 +1,13 @@
 import { TEAM_PROJECT } from '@/lib/teamProject'
-import { getLikeInfo } from '@/lib/likes'
+import { getReactionInfo } from '@/lib/reactionInfo'
 import { getVisitorId } from '@/lib/visitor'
 import { PROJECT_LIKE_KEY } from '@/lib/likeKeys'
-import LikeButton from './LikeButton'
+import ReactionBar from './ReactionBar'
 
+// 서버 컴포넌트: 내용은 lib/teamProject.ts 에 고정되어 있고, 화면에서 추가·수정하는 기능은 없음
 export default async function TeamProjectIntro() {
   const { title, summary, points, tags, sourceUrl, pageUrl } = TEAM_PROJECT
-  const like = (await getLikeInfo([PROJECT_LIKE_KEY], getVisitorId()))[
+  const info = (await getReactionInfo([PROJECT_LIKE_KEY], getVisitorId()))[
     PROJECT_LIKE_KEY
   ]
 
@@ -59,10 +60,10 @@ export default async function TeamProjectIntro() {
         ) : (
           <span />
         )}
-        <LikeButton
+        <ReactionBar
           targetKey={PROJECT_LIKE_KEY}
-          initialCount={like.count}
-          initialLiked={like.liked}
+          initialCounts={info.counts}
+          initialMine={info.mine}
         />
       </div>
     </div>

@@ -2,15 +2,14 @@ import { NextResponse } from 'next/server'
 import mongoose from 'mongoose'
 import dbConnect from '@/lib/mongodb'
 import Member from '@/models/Member'
-import { isAdmin } from '@/lib/auth'
 import { validateMemberFields } from '@/lib/validate'
+import { requireAdmin } from '@/lib/adminGuard'
 
 type Context = { params: { id: string } }
 
 export async function PATCH(request: Request, { params }: Context) {
-  if (!isAdmin(request)) {
-    return NextResponse.json({ error: '권한이 없습니다.' }, { status: 401 })
-  }
+  const denied = await requireAdmin(request)
+  if (denied) return denied
   if (!mongoose.isValidObjectId(params.id)) {
     return NextResponse.json({ error: '잘못된 ID입니다.' }, { status: 400 })
   }
@@ -49,9 +48,8 @@ export async function PATCH(request: Request, { params }: Context) {
 }
 
 export async function DELETE(request: Request, { params }: Context) {
-  if (!isAdmin(request)) {
-    return NextResponse.json({ error: '권한이 없습니다.' }, { status: 401 })
-  }
+  const denied = await requireAdmin(request)
+  if (denied) return denied
   if (!mongoose.isValidObjectId(params.id)) {
     return NextResponse.json({ error: '잘못된 ID입니다.' }, { status: 400 })
   }

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import ActivityTimeline from '@/components/ActivityTimeline'
 
 export const metadata: Metadata = { title: '소개 | 내 포트폴리오' }
 
@@ -32,6 +33,9 @@ export default function About() {
           </span>
         ))}
       </div>
+
+      <h2>활동</h2>
+      <ActivityTimeline />
     </>
   )
 }

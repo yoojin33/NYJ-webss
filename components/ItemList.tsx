@@ -1,27 +1,30 @@
 import { TYPE_LABELS } from '@/lib/constants'
 import type { ItemView } from '@/lib/constants'
-import type { LikeInfoMap } from '@/lib/likes'
+import { dominantReaction, getReaction } from '@/lib/reactions'
+import type { ReactionInfoMap } from '@/lib/reactions'
 import { itemLikeKey } from '@/lib/likeKeys'
 import { newBadgeText } from '@/lib/newPost'
 import CopyLinkButton from './CopyLinkButton'
 import DeleteItemButton from './DeleteItemButton'
 import EditItemButton from './EditItemButton'
-import LikeButton from './LikeButton'
+import ReactionBar from './ReactionBar'
 
 interface ItemListProps {
   items: ItemView[]
   emptyText?: string
-  deletable?: boolean
-  likeInfo?: LikeInfoMap
-  copyable?: boolean // true 이면 첨부된 링크 복사(🔗) 버튼 표시 (홈에서는 사용 안 함)
+  deletable?: boolean // true 이면 수정·삭제 버튼 표시
+  copyable?: boolean // true 이면 첨부된 링크 복사(🔗) 버튼 표시
+  reactionInfo?: ReactionInfoMap // 넘겨주면 대표 이모지 배지를 표시
+  reactable?: boolean // true 이면 👍🔥💡 버튼 표시 (reactionInfo 필요)
 }
 
 export default function ItemList({
   items,
   emptyText = '아직 등록된 항목이 없습니다.',
   deletable = false,
-  likeInfo,
   copyable = false,
+  reactionInfo,
+  reactable = false,
 }: ItemListProps) {
   if (!items.length) return <p className="muted empty">{emptyText}</p>
 
@@ -31,16 +34,27 @@ export default function ItemList({
     <ul className="list">
       {items.map((item) => {
         const key = itemLikeKey(item.id)
-        const like = likeInfo?.[key]
+        const info = reactionInfo?.[key]
+        const top = info ? dominantReaction(info.counts) : null
+        const topReaction = top ? getReaction(top) : null
         const hasLinks = Boolean(item.sourceUrl || item.pageUrl)
         const copyUrl = item.pageUrl || item.sourceUrl // 페이지 링크 우선, 없으면 소스코드 링크
         const newText = newBadgeText(item.createdAt, now)
+        const showReactions = reactable && Boolean(info)
+        const showCopy = copyable && Boolean(copyUrl)
 
         return (
           <li key={item.id} data-type={item.type}>
             <span className="badge">{TYPE_LABELS[item.type]}</span>
             {newText && <span className="new-badge">{newText}</span>}
-            <span className="title">{item.title}</span>
+            <div className="title-row">
+              <span className="title">{item.title}</span>
+              {topReaction && (
+                <span className="react-badge">
+                  {topReaction.emoji} {topReaction.badge}
+                </span>
+              )}
+            </div>
             {item.description && <p>{item.description}</p>}
             <div>
               {item.tags.map((t) => (
@@ -50,7 +64,7 @@ export default function ItemList({
               ))}
             </div>
 
-            {(hasLinks || like) && (
+            {(hasLinks || showReactions || showCopy) && (
               <div className="card-row">
                 {hasLinks ? (
                   <div className="btns">
@@ -78,16 +92,16 @@ export default function ItemList({
                 ) : (
                   <span />
                 )}
-                {(like || (copyable && copyUrl)) && (
+                {(showReactions || showCopy) && (
                   <div className="card-side">
-                    {like && (
-                      <LikeButton
+                    {showReactions && info && (
+                      <ReactionBar
                         targetKey={key}
-                        initialCount={like.count}
-                        initialLiked={like.liked}
+                        initialCounts={info.counts}
+                        initialMine={info.mine}
                       />
                     )}
-                    {copyable && copyUrl && <CopyLinkButton url={copyUrl} />}
+                    {showCopy && copyUrl && <CopyLinkButton url={copyUrl} />}
                   </div>
                 )}
               </div>

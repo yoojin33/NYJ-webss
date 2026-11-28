@@ -699,3 +699,227 @@ html[data-theme='rose'] header {
   background: color-mix(in srgb, var(--accent) 8%, #fff);
   border-bottom-color: color-mix(in srgb, var(--accent) 25%, transparent);
 }
+/* ===== 1. 방문자 수 ===== */
+.visit-stats {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+.visit-today {
+  font-size: 15px;
+}
+.visit-today strong {
+  margin: 0 2px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.visit-yesterday {
+  font-size: 13px;
+  color: #8a8a8a;
+}
+
+/* ===== 2. 활동 ===== */
+.year-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+.year-tab {
+  padding: 6px 16px;
+  font-size: 14px;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #d9d6cf;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.year-tab:hover {
+  border-color: var(--accent);
+}
+.year-tab.active {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.year-tab.goal {
+  border-style: dashed;
+}
+.activity-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.activity-list li {
+  display: flex;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px dashed #e4e1da;
+}
+.activity-date {
+  flex: 0 0 72px;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== 3·4. 리액션 / 대표 이모지 배지 / 인기 게시물 ===== */
+.reaction-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.reaction-wrap .msg {
+  font-size: 12px;
+  color: #c0392b;
+}
+.reaction-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  font-size: 14px;
+  color: #6b6b6b;
+  background: transparent;
+  border: 1px solid #d9d6cf;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+.reaction-btn:hover {
+  border-color: var(--accent);
+}
+.reaction-btn.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, #fff);
+}
+.reaction-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.react-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, #fff);
+  border-radius: 999px;
+}
+
+.popular-block {
+  margin-bottom: 8px;
+}
+.popular-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0 8px;
+  font-size: 16px;
+}
+.popular-count {
+  margin-left: 6px;
+  font-size: 13px;
+  font-weight: 400;
+  color: #8a8a8a;
+}
+
+/* ===== 5. 검색 / 페이지 번호 ===== */
+.search-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 8px;
+}
+.search-form input[type='search'] {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 8px 12px;
+  font-size: 14px;
+  background: #fff;
+  border: 1px solid #d9d6cf;
+  border-radius: 8px;
+}
+.search-form input[type='search']:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.search-clear {
+  font-size: 13px;
+  color: #6b6b6b;
+}
+.search-note {
+  margin: 4px 0 12px;
+  font-size: 14px;
+}
+
+.pager {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 24px 0;
+}
+.pager-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  color: inherit;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid #e4e1da;
+  border-radius: 8px;
+}
+.pager-link:hover {
+  border-color: var(--accent);
+}
+.pager-link.active {
+  color: #fff;
+  font-weight: 700;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.pager-link.disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.pager-gap {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 4px;
+  color: #8a8a8a;
+}
+.rank-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 6px;
+}
+.rank-no {
+  display: inline-block;
+  padding: 2px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 999px;
+}

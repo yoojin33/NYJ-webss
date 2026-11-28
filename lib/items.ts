@@ -2,6 +2,7 @@ import dbConnect from './mongodb'
 import Item from '@/models/Item'
 import { PAGE_SIZE } from './constants'
 import type { ItemType, ItemView } from './constants'
+import { buildSearchFilter } from './search'
 
 interface ItemDoc {
   _id: unknown
@@ -55,17 +56,20 @@ export async function getRecentItems(
   return (docs as unknown as ItemDoc[]).map(toView)
 }
 
+// 페이지 단위 목록 (terms 가 있으면 제목·설명·태그에서 검색)
 export async function getItemsPage(
   type: ItemType,
   page: number,
   pageSize = PAGE_SIZE,
+  terms: string[] = [],
 ) {
   await dbConnect()
-  const total = await Item.countDocuments({ type })
+  const filter = { type, ...buildSearchFilter(terms) }
+  const total = await Item.countDocuments(filter)
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
   const current = Math.min(Math.max(1, page), totalPages)
 
-  const docs = await Item.find({ type })
+  const docs = await Item.find(filter)
     .sort(SORT)
     .skip((current - 1) * pageSize)
     .limit(pageSize)
@@ -77,4 +81,13 @@ export async function getItemsPage(
     totalPages,
     total,
   }
+}
+
+// ID 목록으로 게시물 조회 (형식이 올바른 ID만)
+export async function getItemsByIds(ids: string[]): Promise<ItemView[]> {
+  const valid = ids.filter((id) => /^[0-9a-fA-F]{24}$/.test(id))
+  if (valid.length === 0) return []
+  await dbConnect()
+  const docs = await Item.find({ _id: { $in: valid } }).lean()
+  return (docs as unknown as ItemDoc[]).map(toView)
 }
