@@ -8,9 +8,10 @@ export interface Activity {
 export const ACTIVITIES: Activity[] = [
   { year: 2025, month: 3, title: '정보보호학전공 학기 시작' },
   { year: 2026, month: 3, title: 'React / Next.js 공부 시작' },
-  { year: 2026, month: 9, title: '공모전 참가' },
   { year: 2026, month: 9, title: '웹서버보안프로그래밍 팀 프로젝트 진행' },
   { year: 2026, month: 9, title: '개인 포트폴리오 사이트 제작' },
+  { year: 2026, month: 10, title: '공모전 참가' },
+  { year: 2026, month: 12, title: '비마이에이전트 공모전 참가' },
 ]
 
 // 내년 목표
